@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6c3bff">
+<title>نظام حضور المشرفين - مترو القاهرة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pr:#6c3bff;--pr2:#8f5fff;--pr3:#4a1fe8;
+  --acc:#ff6b6b;--acc2:#ffd93d;--acc3:#6bcb77;
+  --teal:#4ecdc4;--pink:#ff6eb4;
+  --bg:#0f0e17;--bg2:#1a1826;--bg3:#221f35;
+  --card:#1e1b2e;--card2:#252238;
+  --text:#f0eeff;--muted:#9e95c7;--border:#3a3560;
+  --success:#6bcb77;--success-bg:rgba(107,203,119,0.12);
+  --danger:#ff6b6b;--danger-bg:rgba(255,107,107,0.12);
+  --warn:#ffd93d;--warn-bg:rgba(255,217,61,0.12);
+  --shadow:0 8px 32px rgba(108,59,255,0.18);
+  --r:18px;--r-sm:12px;
+}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl;overflow-x:hidden}
+
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.login-glow{width:88px;height:88px;border-radius:26px;background:linear-gradient(135deg,var(--pr),var(--pink));display:flex;align-items:center;justify-content:center;font-size:42px;margin-bottom:18px;box-shadow:0 0 40px rgba(108,59,255,0.5)}
+.login-title{font-size:22px;font-weight:900;margin-bottom:5px;text-align:center}
+.login-sub{font-size:13px;color:var(--muted);margin-bottom:28px;text-align:center}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px;width:100%;max-width:380px}
+.lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.field{width:100%;padding:12px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-family:'Cairo',sans-serif;font-size:14px;margin-bottom:14px;outline:none;transition:border-color .2s}
+.field:focus{border-color:var(--pr2)}
+.field::placeholder{color:var(--muted)}
+.btn-login{width:100%;padding:15px;background:linear-gradient(135deg,var(--pr),var(--pr2));border:none;border-radius:var(--r-sm);color:white;font-family:'Cairo',sans-serif;font-size:15px;font-weight:900;cursor:pointer;transition:opacity .2s,transform .1s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-login:active{transform:scale(0.98)}
+.login-note{font-size:11px;color:var(--muted);text-align:center;margin-top:12px}
+.login-err{background:var(--danger-bg);border:1px solid var(--danger);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--danger);margin-bottom:14px;display:none}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--pr3) 0%,var(--pr) 55%,var(--pink) 100%);padding:20px 18px 64px;position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;bottom:-32px;left:0;right:0;height:64px;background:var(--bg);border-radius:50% 50% 0 0/64px 64px 0 0}
+.header-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.h-logo{display:flex;align-items:center;gap:10px}
+.h-icon{width:42px;height:42px;background:rgba(255,255,255,0.18);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.h-txt{font-size:15px;font-weight:900;line-height:1.2}
+.h-sub{font-size:10px;opacity:.7;font-weight:400}
+.h-right{display:flex;align-items:center;gap:8px}
+.bell-btn{width:36px;height:36px;background:rgba(255,255,255,0.18);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:transform .15s}
+.bell-btn:active{transform:scale(0.88)}
+.uav{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;cursor:pointer;border:2px solid rgba(255,255,255,0.35)}
+
+/* NAV */
+.nav{display:flex;background:var(--card);border-radius:var(--r);margin:-30px 14px 0;padding:6px;box-shadow:var(--shadow);position:relative;z-index:10;gap:4px}
+.nav-btn{flex:1;padding:10px 2px;border:none;background:transparent;border-radius:var(--r-sm);font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav-btn .ic{font-size:18px}
+.nav-btn.active{background:linear-gradient(135deg,var(--pr),var(--pr2));color:white;box-shadow:0 4px 14px rgba(108,59,255,0.4)}
+
+/* SECTIONS */
+.sec{display:none;padding:16px}.sec.active{display:block}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.card-title{font-size:14px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-title .ic{font-size:18px}
+
+/* SELECT */
+.sel-wrap{position:relative;margin-bottom:14px}
+.sel-wrap select{width:100%;padding:12px 14px;padding-left:36px;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-family:'Cairo',sans-serif;font-size:14px;outline:none;appearance:none;cursor:pointer;transition:border-color .2s}
+.sel-wrap select:focus{border-color:var(--pr2)}
+.sel-wrap::after{content:'▾';position:absolute;left:14px;top:50%;transform:translateY(-60%);color:var(--muted);pointer-events:none}
+
+/* STATUS */
+.st-grp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.st-btn{padding:14px 4px;border:2px solid var(--border);border-radius:var(--r-sm);background:var(--bg2);font-family:'Cairo',sans-serif;font-size:13px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--muted);transition:all .2s}
+.st-btn .ic{font-size:24px}
+.st-btn.حاضر.sel{background:var(--success-bg);border-color:var(--success);color:var(--success)}
+.st-btn.غائب.sel{background:var(--danger-bg);border-color:var(--danger);color:var(--danger)}
+.st-btn.متأخر.sel{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+
+/* METRO */
+.metro-scroll{display:flex;overflow-x:auto;padding:6px 0 18px;gap:0;scrollbar-width:none;align-items:flex-start}
+.metro-scroll::-webkit-scrollbar{display:none}
+.st-item{display:flex;flex-direction:column;align-items:center;cursor:pointer;flex-shrink:0;width:78px}
+.st-dot-row{display:flex;align-items:center;width:100%}
+.st-line{flex:1;height:5px;border-radius:3px}
+.st-dot{width:20px;height:20px;border-radius:50%;border:3px solid var(--bg);flex-shrink:0;transition:all .22s;position:relative}
+.st-item.sel .st-dot{transform:scale(1.4);box-shadow:0 0 0 5px rgba(108,59,255,0.3)}
+.st-name{font-size:10px;font-weight:700;text-align:center;margin-top:7px;color:var(--muted);width:76px;word-break:break-word;line-height:1.3;transition:color .2s}
+.st-item.sel .st-name{color:var(--pr2);font-weight:900}
+.exch-badge{position:absolute;top:-5px;right:-5px;background:var(--acc2);width:10px;height:10px;border-radius:50%;border:2px solid var(--bg)}
+
+.sel-st-disp{background:linear-gradient(135deg,var(--pr3),var(--pr));border-radius:var(--r-sm);padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800}
+.sel-st-disp.hidden{display:none}
+
+/* LOCATION */
+.loc-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(78,205,196,0.1);border:1px solid rgba(78,205,196,0.25);border-radius:var(--r-sm);margin-bottom:14px;font-size:12px;color:var(--teal);font-weight:600}
+.btn-loc{margin-right:auto;background:var(--teal);color:#0f0e17;border:none;border-radius:8px;padding:6px 12px;font-family:'Cairo',sans-serif;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0}
+
+/* SUBMIT */
+.btn-submit{width:100%;padding:16px;background:linear-gradient(135deg,var(--pr3),var(--pr),var(--pr2));border:none;border-radius:var(--r-sm);color:white;font-family:'Cairo',sans-serif;font-size:16px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 20px rgba(108,59,255,0.4);transition:opacity .2s,transform .1s}
+.btn-submit:active{transform:scale(0.98)}
+
+/* DUP WARN */
+.dup-warn{background:var(--warn-bg);border:1.5px solid var(--warn);border-radius:var(--r-sm);padding:11px 14px;margin-bottom:14px;font-size:13px;color:var(--warn);font-weight:700;display:none;align-items:center;gap:8px}
+
+/* SUP BOX */
+.sup-box{background:rgba(108,59,255,0.1);border:1px solid rgba(108,59,255,0.3);border-radius:var(--r-sm);padding:11px 14px;margin-bottom:14px;font-size:12px;color:var(--pr2);display:flex;align-items:center;gap:8px;font-weight:700}
+
+/* RECORDS */
+.filter-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.chip{padding:7px 16px;border-radius:20px;border:1.5px solid var(--border);background:var(--card2);font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);transition:all .2s}
+.chip.active{background:var(--pr);border-color:var(--pr);color:white;box-shadow:0 2px 10px rgba(108,59,255,0.35)}
+.rec-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+.rec-item:last-child{border-bottom:none}
+.rec-av{width:44px;height:44px;border-radius:13px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.rec-info{flex:1}
+.rec-name{font-size:14px;font-weight:800;margin-bottom:3px}
+.rec-det{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+.badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;flex-shrink:0}
+.badge-حاضر{background:var(--success-bg);color:var(--success)}
+.badge-غائب{background:var(--danger-bg);color:var(--danger)}
+.badge-متأخر{background:var(--warn-bg);color:var(--warn)}
+.btn-del{background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;padding:4px;border-radius:6px;opacity:.6;transition:opacity .2s;flex-shrink:0}
+.btn-del:hover{opacity:1}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;text-align:center}
+.stat-num{font-size:34px;font-weight:900;line-height:1;margin-bottom:6px}
+.stat-lbl{font-size:12px;color:var(--muted);font-weight:700}
+.stat-card.pr .stat-num{color:var(--pr2)}
+.stat-card.ok .stat-num{color:var(--success)}
+.stat-card.no .stat-num{color:var(--danger)}
+.stat-card.lt .stat-num{color:var(--warn)}
+.prog-wrap{background:var(--bg3);border-radius:10px;height:22px;overflow:hidden;margin-bottom:8px}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--acc3),var(--teal));border-radius:10px;transition:width .6s;display:flex;align-items:center;justify-content:flex-end;padding-left:8px;font-size:11px;font-weight:800;color:#0f0e17}
+
+/* MAP */
+.map-header{background:linear-gradient(135deg,var(--pr3),var(--pr));border-radius:var(--r) var(--r) 0 0;padding:14px 18px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.map-body{padding:16px;background:var(--card);border-radius:0 0 var(--r) var(--r)}
+.map-track{display:flex;align-items:center;overflow-x:auto;padding:4px 0 42px;scrollbar-width:none;gap:0}
+.map-track::-webkit-scrollbar{display:none}
+.tr-st{display:flex;align-items:center;flex-shrink:0;position:relative}
+.tr-dot{width:24px;height:24px;border-radius:50%;border:3px solid var(--bg);cursor:pointer;transition:transform .2s;flex-shrink:0;position:relative}
+.tr-dot:hover{transform:scale(1.2)}
+.tr-dot .dot-lbl{position:absolute;bottom:-34px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;color:var(--muted);white-space:nowrap;max-width:80px;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.tr-dot .tr-exch{position:absolute;top:-4px;right:-4px;background:var(--acc2);width:9px;height:9px;border-radius:50%;border:2px solid var(--bg)}
+.tr-line{width:32px;height:5px;background:var(--pr);flex-shrink:0;border-radius:3px}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .big{font-size:48px;margin-bottom:12px}
+.empty p{font-size:13px;font-weight:700}
+
+/* TOAST */
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--success);color:#0f0e17;padding:13px 24px;border-radius:30px;font-size:13px;font-weight:800;box-shadow:0 4px 24px rgba(0,0,0,0.4);opacity:0;transition:all .3s;z-index:9999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--danger);color:white}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-glow">🚇</div>
+  <div class="login-title">نظام حضور المشرفين</div>
+  <div class="login-sub">مترو القاهرة — الخط الأول</div>
+  <div class="login-card">
+    <div class="login-err" id="loginErr"></div>
+    <label class="lbl">البريد الإلكتروني (Gmail فقط)</label>
+    <input class="field" type="email" id="loginEmail" placeholder="example@gmail.com" autocomplete="email" />
+    <label class="lbl">اسم المشرف</label>
+    <input class="field" type="text" id="loginName" placeholder="الاسم الكامل" autocomplete="name" />
+    <button class="btn-login" onclick="doLogin()"><span>🔐</span> دخول كمشرف</button>
+    <div class="login-note">يُسمح فقط للمشرفين المعتمدين — Gmail إلزامي</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none">
+
+<div class="header">
+  <div class="header-top">
+    <div class="h-logo">
+      <div class="h-icon">🚇</div>
+      <div><div class="h-txt">نظام الحضور</div><div class="h-sub">مترو القاهرة — الخط الأول</div></div>
+    </div>
+    <div class="h-right">
+      <button class="bell-btn" onclick="ringBell()" title="رن الجرس">🔔</button>
+      <div class="uav" id="userAvatar" onclick="doLogout()" title="خروج">م</div>
+    </div>
+  </div>
+  <div style="margin-top:8px;font-size:12px;opacity:.75;position:relative;z-index:1" id="headerDate"></div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="goSec('register',this)"><span class="ic">✏️</span>تسجيل</button>
+  <button class="nav-btn" onclick="goSec('records',this)"><span class="ic">📋</span>السجلات</button>
+  <button class="nav-btn" onclick="goSec('stats',this)"><span class="ic">📊</span>إحصائيات</button>
+  <button class="nav-btn" onclick="goSec('map',this)"><span class="ic">🗺️</span>الخريطة</button>
+</div>
+
+<!-- REGISTER -->
+<div class="sec active" id="sec-register">
+  <div class="card">
+    <div class="card-title"><span class="ic">👤</span> بيانات الموظف</div>
+    <label class="lbl">الاسم الكامل للموظف</label>
+    <input class="field" type="text" id="empName" placeholder="أدخل الاسم..." oninput="checkDup(this.value)" />
+    <div class="dup-warn" id="dupWarn">⚠️ هذا الاسم مسجّل مسبقاً اليوم — لا يمكن التكرار</div>
+    <label class="lbl">الرقم الوظيفي</label>
+    <input class="field" type="text" id="empId" placeholder="مثال: EMP-001" />
+    <label class="lbl">القسم</label>
+    <div class="sel-wrap">
+      <select class="field" id="empDept" style="margin-bottom:0">
+        <option value="">-- اختر القسم --</option>
+        <option>مشرف عمليات</option>
+        <option>مشرف صيانة</option>
+        <option>مشرف أمن وسلامة</option>
+        <option>مشرف خدمة عملاء</option>
+        <option>مشرف محطة</option>
+        <option>مشرف قطارات</option>
+        <option>مشرف كهرباء</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ic">🚉</span> محطة المترو</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">المرج ← سعد زغلول — ⭐ = محطة تبادلية</p>
+    <div class="metro-scroll" id="stationsScroll"></div>
+    <div class="sel-st-disp hidden" id="selStDisplay">
+      <span style="font-size:22px">🚉</span>
+      <div>
+        <div style="font-size:10px;opacity:.7;margin-bottom:2px">المحطة المختارة</div>
+        <div id="selStName" style="font-size:15px">—</div>
+      </div>
+    </div>
+    <div class="loc-bar">
+      <span>📡</span>
+      <span id="locStatus">اضغط لتحديد الموقع تلقائياً</span>
+      <button class="btn-loc" onclick="getLocation()">تحديد</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ic">✅</span> الحالة</div>
+    <div class="st-grp">
+      <button class="st-btn حاضر" onclick="selSt('حاضر',this)"><span class="ic">✅</span>حاضر</button>
+      <button class="st-btn غائب" onclick="selSt('غائب',this)"><span class="ic">❌</span>غائب</button>
+      <button class="st-btn متأخر" onclick="selSt('متأخر',this)"><span class="ic">⏰</span>متأخر</button>
+    </div>
+    <label class="lbl">ملاحظات (اختياري)</label>
+    <textarea class="field" id="empNote" rows="2" style="resize:none;" placeholder="أي ملاحظات..."></textarea>
+    <div class="sup-box"><span>👤</span><span>المشرف المسجّل: <strong id="supLabel">—</strong></span></div>
+    <button class="btn-submit" onclick="submitRecord()"><span>💾</span> تسجيل الحضور</button>
+  </div>
+</div>
+
+<!-- RECORDS -->
+<div class="sec" id="sec-records">
+  <div class="filter-bar">
+    <button class="chip active" onclick="filterRec('الكل',this)">الكل</button>
+    <button class="chip" onclick="filterRec('حاضر',this)">✅ حاضر</button>
+    <button class="chip" onclick="filterRec('غائب',this)">❌ غائب</button>
+    <button class="chip" onclick="filterRec('متأخر',this)">⏰ متأخر</button>
+  </div>
+  <div class="card" style="padding:0 18px"><div id="recList"></div></div>
+</div>
+
+<!-- STATS -->
+<div class="sec" id="sec-stats">
+  <div class="stats-grid">
+    <div class="stat-card pr"><div class="stat-num" id="stTotal">0</div><div class="stat-lbl">إجمالي</div></div>
+    <div class="stat-card ok"><div class="stat-num" id="stPresent">0</div><div class="stat-lbl">✅ حاضر</div></div>
+    <div class="stat-card no"><div class="stat-num" id="stAbsent">0</div><div class="stat-lbl">❌ غائب</div></div>
+    <div class="stat-card lt"><div class="stat-num" id="stLate">0</div><div class="stat-lbl">⏰ متأخر</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ic">📊</span> نسبة الحضور</div>
+    <div class="prog-wrap"><div class="prog-bar" id="progBar" style="width:0%"></div></div>
+    <div id="progLbl" style="font-size:13px;color:var(--muted);text-align:center;font-weight:700">لا توجد بيانات</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ic">🚉</span> توزيع الموظفين على المحطات</div>
+    <div id="stationStats"></div>
+  </div>
+</div>
+
+<!-- MAP -->
+<div class="sec" id="sec-map">
+  <div style="border-radius:var(--r);overflow:hidden;margin-bottom:14px;border:1px solid var(--border)">
+    <div class="map-header">🗺️ خريطة المحطات — المرج ← سعد زغلول</div>
+    <div class="map-body">
+      <div class="map-track" id="mapTrack"></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px">⭐ النقطة الصفراء = محطة تبادلية</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ic">👥</span> الموظفون حسب المحطة</div>
+    <div id="stEmpList"></div>
+  </div>
+</div>
+
+</div><!-- /mainApp -->
+<div class="toast" id="toast"></div>
+
+<script>
+const STATIONS=[
+  {name:'المرج',ex:false},
+  {name:'عزبة النخل',ex:false},
+  {name:'عين شمس',ex:false},
+  {name:'المطرية',ex:false},
+  {name:'حلمية الزيتون',ex:false},
+  {name:'حدائق الزيتون',ex:false},
+  {name:'سراي القبة',ex:false},
+  {name:'حمامات القبة',ex:false},
+  {name:'كوبري القبة',ex:false},
+  {name:'منشية الصدر',ex:false},
+  {name:'الدمرداش',ex:false},
+  {name:'غمرة',ex:false},
+  {name:'الشهداء',ex:true,note:'تبادلية مع الخط الثاني'},
+  {name:'أحمد عرابي',ex:false},
+  {name:'جمال عبد الناصر',ex:true,note:'تبادلية مع الخط الثالث'},
+  {name:'أنور السادات',ex:true,note:'محطة التحرير - تبادلية مع الخط الثاني'},
+  {name:'سعد زغلول',ex:false},
+];
+
+const ST_IC={حاضر:'✅',غائب:'❌',متأخر:'⏰'};
+let records=JSON.parse(localStorage.getItem('metro_v3_rec')||'[]');
+let currentUser=JSON.parse(localStorage.getItem('metro_v3_user')||'null');
+let selStation='',selStatusVal='',curFilter='الكل';
+let userLat=null,userLng=null,bellCtx=null;
+
+// BELL
+function ringBell(){
+  try{
+    if(!bellCtx)bellCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const ctx=bellCtx;
+    [[523,0],[659,0.16],[784,0.32],[1047,0.48],[784,0.65],[1047,0.82]].forEach(([f,t])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.type='sine';o.frequency.value=f;
+      const st=ctx.currentTime+t;
+      g.gain.setValueAtTime(0,st);
+      g.gain.linearRampToValueAtTime(0.3,st+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,st+0.55);
+      o.start(st);o.stop(st+0.6);
+    });
+    showToast('🔔 تم رن الجرس!');
+  }catch(e){showToast('⚠️ تعذّر تشغيل الصوت',true)}
+}
+
+// LOGIN
+function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  const name=document.getElementById('loginName').value.trim();
+  const errEl=document.getElementById('loginErr');
+  errEl.style.display='none';
+  if(!email||!name){errEl.style.display='block';errEl.textContent='⚠️ يرجى إدخال البريد الإلكتروني والاسم';return;}
+  if(!email.endsWith('@gmail.com')){errEl.style.display='block';errEl.textContent='⚠️ يجب أن يكون البريد Gmail فقط';return;}
+  const user={email,name,initials:name.split(' ').map(w=>w[0]).join('').substring(0,2)||'م'};
+  currentUser=user;
+  localStorage.setItem('metro_v3_user',JSON.stringify(user));
+  startApp();
+}
+
+function doLogout(){
+  if(!confirm('هل تريد تسجيل الخروج؟'))return;
+  localStorage.removeItem('metro_v3_user');
+  currentUser=null;
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('mainApp').style.display='none';
+}
+
+function startApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  document.getElementById('userAvatar').textContent=currentUser.initials;
+  document.getElementById('supLabel').textContent=currentUser.name;
+  document.getElementById('headerDate').textContent=
+    new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  buildStations();buildMapTrack();renderRecords();updateStats();
+}
+
+function init(){
+  if(currentUser)startApp();
+  else{document.getElementById('loginScreen').style.display='flex';document.getElementById('mainApp').style.display='none';}
+}
+
+// STATIONS
+function buildStations(){
+  const wrap=document.getElementById('stationsScroll');
+  wrap.innerHTML='';
+  STATIONS.forEach((st,i)=>{
+    const div=document.createElement('div');
+    div.className='st-item';
+    const color=st.ex?'var(--acc2)':'var(--pr)';
+    div.innerHTML=`
+      <div class="st-dot-row">
+        <div class="st-line" style="background:var(--pr);${i===0?'opacity:0':''}"></div>
+        <div class="st-dot" style="background:${color};position:relative">${st.ex?'<div class="exch-badge"></div>':''}</div>
+        <div class="st-line" style="background:var(--pr);${i===STATIONS.length-1?'opacity:0':''}"></div>
+      </div>
+      <div class="st-name">${st.name}</div>`;
+    div.onclick=()=>{
+      document.querySelectorAll('#stationsScroll .st-item').forEach(x=>x.classList.remove('sel'));
+      div.classList.add('sel');
+      selStation=st.name;
+      document.getElementById('selStName').textContent=st.name+(st.ex?' ⭐':'');
+      document.getElementById('selStDisplay').classList.remove('hidden');
+    };
+    wrap.appendChild(div);
+  });
+}
+
+function buildMapTrack(){
+  const track=document.getElementById('mapTrack');
+  track.innerHTML='';
+  STATIONS.forEach((st,i)=>{
+    const div=document.createElement('div');
+    div.className='tr-st';
+    const color=st.ex?'var(--acc2)':'var(--pr)';
+    div.innerHTML=`
+      ${i>0?'<div class="tr-line"></div>':''}
+      <div class="tr-dot" style="background:${color}" title="${st.name}${st.ex?' — '+st.note:''}">
+        ${st.ex?'<div class="tr-exch"></div>':''}
+        <div class="dot-lbl">${st.name}</div>
+      </div>`;
+    track.appendChild(div);
+  });
+}
+
+// STATUS
+function selSt(s,btn){
+  document.querySelectorAll('.st-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');selStatusVal=s;
+}
+
+// LOCATION
+function getLocation(){
+  const el=document.getElementById('locStatus');
+  el.textContent='جارٍ التحديد...';
+  if(!navigator.geolocation){el.textContent='الجهاز لا يدعم GPS';return;}
+  navigator.geolocation.getCurrentPosition(
+    p=>{userLat=p.coords.latitude.toFixed(5);userLng=p.coords.longitude.toFixed(5);
+        el.textContent=`📍 ${userLat}, ${userLng}`;},
+    ()=>{el.textContent='تعذّر التحديد — تحقق من الإذن';}
+  );
+}
+
+// DUPLICATE CHECK
+function isDuplicate(name){
+  const today=new Date().toDateString();
+  return records.some(r=>r.name.trim().toLowerCase()===name.trim().toLowerCase()&&new Date(r.ts).toDateString()===today);
+}
+function checkDup(val){
+  const w=document.getElementById('dupWarn');
+  w.style.display=(val.trim()&&isDuplicate(val))?'flex':'none';
+}
+
+// SUBMIT
+function submitRecord(){
+  const name=document.getElementById('empName').value.trim();
+  const id=document.getElementById('empId').value.trim();
+  const dept=document.getElementById('empDept').value;
+  const note=document.getElementById('empNote').value.trim();
+  if(!name){showToast('⚠️ أدخل اسم الموظف',true);return;}
+  if(isDuplicate(name)){showToast('⚠️ هذا الموظف مسجّل مسبقاً اليوم!',true);return;}
+  if(!selStation){showToast('⚠️ اختر المحطة',true);return;}
+  if(!selStatusVal){showToast('⚠️ اختر الحالة',true);return;}
+  const now=new Date();
+  records.unshift({
+    id:Date.now(),name,empId:id||'—',dept:dept||'مشرف',
+    station:selStation,status:selStatusVal,note,
+    lat:userLat,lng:userLng,
+    supervisor:currentUser?currentUser.name:'—',
+    supEmail:currentUser?currentUser.email:'—',
+    time:now.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}),
+    date:now.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}),
+    ts:now.toISOString()
+  });
+  localStorage.setItem('metro_v3_rec',JSON.stringify(records));
+  // reset
+  document.getElementById('empName').value='';
+  document.getElementById('empId').value='';
+  document.getElementById('empDept').value='';
+  document.getElementById('empNote').value='';
+  document.getElementById('dupWarn').style.display='none';
+  selStation='';selStatusVal='';
+  document.querySelectorAll('#stationsScroll .st-item').forEach(x=>x.classList.remove('sel'));
+  document.querySelectorAll('.st-btn').forEach(b=>b.classList.remove('sel'));
+  document.getElementById('selStDisplay').classList.add('hidden');
+  userLat=null;userLng=null;
+  document.getElementById('locStatus').textContent='اضغط لتحديد الموقع تلقائياً';
+  showToast('✅ تم تسجيل الحضور بنجاح!');
+  renderRecords();updateStats();
+}
+
+// RECORDS
+function renderRecords(){
+  const list=document.getElementById('recList');
+  const data=curFilter==='الكل'?records:records.filter(r=>r.status===curFilter);
+  if(!data.length){list.innerHTML=`<div class="empty"><div class="big">📭</div><p>لا توجد سجلات</p></div>`;return;}
+  list.innerHTML=data.map(r=>`
+    <div class="rec-item">
+      <div class="rec-av">${ST_IC[r.status]}</div>
+      <div class="rec-info">
+        <div class="rec-name">${r.name}</div>
+        <div class="rec-det"><span>🚉 ${r.station}</span><span>•</span><span>🕐 ${r.time}</span></div>
+        <div class="rec-det" style="margin-top:3px"><span>👤 ${r.supervisor}</span>${r.lat?`<span>•</span><span>📍 ${r.lat}</span>`:''}</div>
+        ${r.note?`<div style="font-size:11px;color:var(--muted);margin-top:3px;font-style:italic">💬 ${r.note}</div>`:''}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <span class="badge badge-${r.status}">${r.status}</span>
+        <button class="btn-del" onclick="delRec(${r.id})">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterRec(f,btn){
+  curFilter=f;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');renderRecords();
+}
+
+function delRec(id){
+  records=records.filter(r=>r.id!==id);
+  localStorage.setItem('metro_v3_rec',JSON.stringify(records));
+  renderRecords();updateStats();showToast('🗑️ تم الحذف');
+}
+
+// STATS
+function updateStats(){
+  const total=records.length;
+  const present=records.filter(r=>r.status==='حاضر').length;
+  const absent=records.filter(r=>r.status==='غائب').length;
+  const late=records.filter(r=>r.status==='متأخر').length;
+  document.getElementById('stTotal').textContent=total;
+  document.getElementById('stPresent').textContent=present;
+  document.getElementById('stAbsent').textContent=absent;
+  document.getElementById('stLate').textContent=late;
+  const pct=total>0?Math.round((present/total)*100):0;
+  document.getElementById('progBar').style.width=pct+'%';
+  document.getElementById('progBar').textContent=pct>12?pct+'%':'';
+  document.getElementById('progLbl').textContent=total>0?`نسبة الحضور: ${pct}% (${present} من ${total})`:'لا توجد بيانات';
+  const sm={};records.forEach(r=>{sm[r.station]=(sm[r.station]||0)+1;});
+  const sorted=Object.entries(sm).sort((a,b)=>b[1]-a[1]);
+  const max=sorted[0]?.[1]||1;
+  document.getElementById('stationStats').innerHTML=sorted.length?sorted.map(([st,cnt])=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <span>🚉</span>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:800">${st}</div>
+        <div style="background:var(--bg3);border-radius:6px;height:6px;margin-top:5px;overflow:hidden">
+          <div style="height:100%;background:linear-gradient(90deg,var(--pr),var(--pr2));width:${Math.round((cnt/max)*100)}%;border-radius:6px"></div>
+        </div>
+      </div>
+      <span style="background:var(--pr);color:white;border-radius:12px;padding:3px 10px;font-size:13px;font-weight:800">${cnt}</span>
+    </div>`).join('')
+  :'<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px">لا توجد بيانات</div>';
+  const se={};records.forEach(r=>{if(!se[r.station])se[r.station]=[];se[r.station].push(r);});
+  const keys=Object.keys(se);
+  document.getElementById('stEmpList').innerHTML=keys.length?keys.map(st=>`
+    <div style="margin-bottom:14px">
+      <div style="font-size:13px;font-weight:800;color:var(--pr2);margin-bottom:8px">🚉 ${st} <span style="font-size:11px;color:var(--muted)">(${se[st].length})</span></div>
+      ${se[st].map(e=>`
+        <div style="display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--bg3);border-radius:10px;margin-bottom:5px">
+          <span>${ST_IC[e.status]}</span>
+          <div style="flex:1;font-size:13px;font-weight:700">${e.name}</div>
+          <span class="badge badge-${e.status}">${e.status}</span>
+        </div>`).join('')}
+    </div>`).join('')
+  :'<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px">لا يوجد موظفون مسجلون</div>';
+}
+
+// UI
+function goSec(id,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='records')renderRecords();
+  if(id==='stats')updateStats();
+}
+
+function showToast(msg,err){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast'+(err?' err':'');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+init();
+</script>
+</body>
+</html>
